@@ -11,25 +11,9 @@ jobs:
       - name: Verify lab
         run: |
           python3 -m pip install playwright
-          python3 - <<'PY'
-          from playwright.sync_api import sync_playwright
-          from pathlib import Path
-          with sync_playwright() as p:
-           b=p.chromium.launch(channel='chrome')
-           page=b.new_page()
-           page.goto(Path('index.html').resolve().as_uri())
-           for w in (360,768,830,1366):
-            page.set_viewport_size({'width':w,'height':800})
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-            assert page.locator('.project').count()==8
-            page.locator('nav a').first.click()
-            assert page.url.endswith('#work')
-            page.goto(Path('index.html').resolve().as_uri())
-            page.screenshot(path=f'portfolio-{w}.png',full_page=True)
-            print(w,'ok')
-          PY
+          python3 verify.py
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-previews
-          path: portfolio-*.png
+          path: "*.png"
           retention-days: 14
